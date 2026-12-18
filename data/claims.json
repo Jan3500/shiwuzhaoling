@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "item_id": 3,
+    "claimant_name": "林同学",
+    "student_id": "2026010421",
+    "contact_type": "wechat",
+    "contact": "lin_demo_2026",
+    "proof": "围巾末端绣着白色字母 L，内侧还有一个同色的小毛球；这是我上周生日时朋友送的，麻烦帮忙确认。",
+    "created_at": "2026-12-16 09:12",
+    "status": "submitted"
+  },
+  {
+    "id": 2,
+    "item_id": 5,
+    "claimant_name": "吴同学",
+    "student_id": "2025030817",
+    "contact_type": "phone",
+    "contact": "13800138000",
+    "proof": "我在教学楼 B 座 204 的讲台抽屉里看到这本笔记，封面右下角写着“周”，里面夹着一张课程表。",
+    "created_at": "2026-12-15 10:05",
+    "status": "submitted"
+  }
+]

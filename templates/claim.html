@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.claim_title }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow eyebrow-dark">{{ 'CLAIM ITEM' if item.type == 'found' else 'RETURN ITEM' }}</p>
+    <h1>{{ meta.claim_title }}</h1>
+    <p>{{ meta.claim_intro }} 提交后，这条信息会被标记为“{{ meta.done_label }}”。</p>
+</div>
+
+<div class="claim-layout">
+    <div class="form-card">
+        <div class="claim-summary">
+            <div class="claim-summary-main">
+                <div class="badge-group">
+                    <span class="badge badge-{{ item.type }}">{{ meta.label }}</span>
+                    <span class="badge badge-status-{{ item.status }}">{{ status_label(item) }}</span>
+                </div>
+                <h2>{{ item.title }}</h2>
+                <p>{{ item.location }} · {{ item.event_date }} · 发布者 {{ item.publisher_name }}</p>
+            </div>
+            <a class="text-link claim-summary-link" href="{{ url_for('detail', item_id=item.id) }}">查看详情 <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if errors %}
+        <div class="form-alert" role="alert">
+            <strong>还有 {{ errors|length }} 项需要修改</strong>
+            <span>请查看下方标红的提示，修改后重新提交。</span>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('claim', item_id=item.id) }}" novalidate>
+            <div class="form-block">
+                <div class="form-block-head">
+                    <span class="step-number">01</span>
+                    <div>
+                        <h2>你的身份</h2>
+                        <p>学号 / 工号不会公开展示，仅用于核对身份。</p>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field{% if errors.claimant_name %} has-error{% endif %}">
+                        <label for="claimant_name">你的称呼 <span class="req">*</span></label>
+                        <input class="input" id="claimant_name" name="claimant_name" type="text" value="{{ form.claimant_name }}"
+                               placeholder="例如：林同学" minlength="2" maxlength="20" autocomplete="name" required
+                               {% if errors.claimant_name %}aria-invalid="true" aria-describedby="claimant-error"{% endif %}>
+                        {% if errors.claimant_name %}<p class="field-error" id="claimant-error">{{ errors.claimant_name }}</p>{% endif %}
+                    </div>
+                    <div class="field{% if errors.student_id %} has-error{% endif %}">
+                        <label for="student_id">学号 / 工号 <span class="req">*</span></label>
+                        <input class="input" id="student_id" name="student_id" type="text" value="{{ form.student_id }}"
+                               placeholder="6–20 位字母或数字" minlength="6" maxlength="20" autocomplete="off" required
+                               {% if errors.student_id %}aria-invalid="true" aria-describedby="student-error"{% endif %}>
+                        {% if errors.student_id %}<p class="field-error" id="student-error">{{ errors.student_id }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-block">
+                <div class="form-block-head">
+                    <span class="step-number">02</span>
+                    <div>
+                        <h2>怎么联系你</h2>
+                        <p>发布者会通过这里留下的方式与你确认交接时间。</p>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field{% if errors.contact_type %} has-error{% endif %}">
+                        <label for="contact_type">联系方式类型 <span class="req">*</span></label>
+                        <select class="input select-input" id="contact_type" name="contact_type"
+                                data-contact-type required
+                                {% if errors.contact_type %}aria-invalid="true" aria-describedby="contact-type-error"{% endif %}>
+                            {% for key, label in CONTACT_TYPES.items() %}
+                            <option value="{{ key }}"{% if form.contact_type == key %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.contact_type %}<p class="field-error" id="contact-type-error">{{ errors.contact_type }}</p>{% endif %}
+                    </div>
+                    <div class="field{% if errors.contact %} has-error{% endif %}">
+                        <label for="contact">联系方式 <span class="req">*</span></label>
+                        <input class="input" id="contact" name="contact" type="text" value="{{ form.contact }}"
+                               maxlength="80" autocomplete="off" required data-contact-input
+                               {% if errors.contact %}aria-invalid="true" aria-describedby="contact-error"{% endif %}>
+                        <p class="field-hint" data-contact-hint>手机号需为 11 位数字；微信号需以字母开头。</p>
+                        {% if errors.contact %}<p class="field-error" id="contact-error">{{ errors.contact }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-block">
+                <div class="form-block-head">
+                    <span class="step-number">03</span>
+                    <div>
+                        <h2>{{ '物品特征' if item.type == 'found' else '归还线索' }}</h2>
+                        <p>{{ '请描述只有失主才知道的细节，帮助发布者核对。' if item.type == 'found' else '请描述你捡到的时间、地点或物品特征，帮助失主确认。' }}</p>
+                    </div>
+                </div>
+
+                <div class="field{% if errors.proof %} has-error{% endif %}">
+                    <div class="label-row">
+                        <label for="proof">{{ '物品特征 / 认领依据' if item.type == 'found' else '归还线索 / 物品特征' }} <span class="req">*</span></label>
+                        <span class="char-count" data-count-for="proof" data-max="300">{{ form.proof|length }} / 300</span>
+                    </div>
+                    <textarea class="input" id="proof" name="proof" rows="6"
+                              placeholder="{{ '例如：耳机盒内侧有一道划痕，右耳耳机柄上贴着一枚小星星贴纸……' if item.type == 'found' else '例如：我在今天下午三点左右经过那里，看到物品放在长椅上，旁边还有……' }}"
+                              minlength="10" maxlength="300" required
+                              {% if errors.proof %}aria-invalid="true" aria-describedby="proof-error"{% endif %}>{{ form.proof }}</textarea>
+                    <p class="field-hint">至少 10 个字符，最多 300 个字符。</p>
+                    {% if errors.proof %}<p class="field-error" id="proof-error">{{ errors.proof }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary btn-lg" type="submit">提交{{ meta.claim_title }} <span aria-hidden="true">→</span></button>
+                <a class="btn btn-ghost" href="{{ url_for('detail', item_id=item.id) }}">返回详情</a>
+            </div>
+            <p class="form-privacy">提交后这条信息会立即标记为“{{ meta.done_label }}”，并展示你的称呼与联系方式，方便双方完成线下交接。</p>
+        </form>
+    </div>
+
+    <aside class="tip-stack" aria-label="登记提示">
+        <div class="tip-card">
+            <p class="card-kicker">核对要点</p>
+            <h2>先确认，再交接</h2>
+            <ul class="mini-list mini-list-check">
+                <li>先与对方核对物品的颜色、品牌、配件和独特细节。</li>
+                <li>约在校园内的公共区域见面，尽量不要单独前往偏僻地点。</li>
+                <li>贵重物品可以请身边同学陪同，交接时当面确认。</li>
+            </ul>
+        </div>
+        <div class="tip-card tip-card-warm">
+            <p class="card-kicker">提交前请确认</p>
+            <h3>这份登记会被公开</h3>
+            <ul class="mini-list">
+                <li>你确实认识或捡到了这件物品。</li>
+                <li>留下的联系方式可以正常联系到你。</li>
+                <li>你愿意尽快完成线下交接。</li>
+            </ul>
+            <p class="side-tip">提交后不能重复登记，请认真填写。</p>
+        </div>
+    </aside>
+</div>
+{% endblock %}

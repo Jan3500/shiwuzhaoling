@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="面包屑导航">
+    <a href="{{ url_for('index') }}"><span aria-hidden="true">←</span> 返回失物广场</a>
+</nav>
+
+<div class="detail-layout">
+    <article class="detail-main">
+        <div class="detail-topline">
+            <div class="badge-group">
+                <span class="badge badge-{{ item.type }}">{{ meta.label }}</span>
+                <span class="badge badge-status-{{ item.status }}">{{ status_label(item) }}</span>
+            </div>
+            <span class="detail-created">发布于 {{ item.created_at }}</span>
+        </div>
+
+        <h1>{{ item.title }}</h1>
+
+        <div class="detail-facts">
+            <div class="fact">
+                <span class="fact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="2.6"></circle>
+                    </svg>
+                </span>
+                <div>
+                    <small>拾到 / 丢失地点</small>
+                    <p>{{ item.location }}</p>
+                </div>
+            </div>
+            <div class="fact">
+                <span class="fact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+                        <path d="M16 3v4M8 3v4M3 10h18"></path>
+                    </svg>
+                </span>
+                <div>
+                    <small>发生日期</small>
+                    <p>{{ item.event_date }}</p>
+                </div>
+            </div>
+            <div class="fact">
+                <span class="fact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.6 13.4 11 3.8H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"></path>
+                        <circle cx="8" cy="8" r="1.3"></circle>
+                    </svg>
+                </span>
+                <div>
+                    <small>物品分类</small>
+                    <p>{{ item.category }}</p>
+                </div>
+            </div>
+            <div class="fact">
+                <span class="fact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21a8 8 0 0 1 16 0"></path>
+                    </svg>
+                </span>
+                <div>
+                    <small>发布者</small>
+                    <p>{{ item.publisher_name }}</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="detail-body" aria-labelledby="desc-title">
+            <h2 id="desc-title">物品描述</h2>
+            <p>{{ item.description }}</p>
+        </section>
+
+        {% if item.status == 'claimed' %}
+        <div class="claimed-banner">
+            <span class="claimed-icon" aria-hidden="true">✓</span>
+            <div>
+                <strong>这件物品{{ meta.done_label }}。</strong>
+                <p>登记时间：{{ item.claimed_at }}。请双方通过右侧联系方式尽快完成线下交接。</p>
+            </div>
+        </div>
+        {% endif %}
+    </article>
+
+    <aside class="side-stack" aria-label="操作与联系信息">
+        {% if item.status == 'open' %}
+        <div class="action-card">
+            <p class="eyebrow">READY TO CLAIM?</p>
+            <h2>{{ meta.ask_title }}</h2>
+            <p>{{ meta.action_desc }}</p>
+            <a class="btn btn-primary btn-block" href="{{ url_for('claim', item_id=item.id) }}">
+                {{ meta.action }} <span aria-hidden="true">→</span>
+            </a>
+            <p class="action-note">提交后请主动联系发布者，系统不会自动发送短信通知。</p>
+        </div>
+
+        <div class="side-card">
+            <p class="card-kicker">联系发布者</p>
+            <h2>{{ item.publisher_name }}</h2>
+            <p class="contact-method">{{ CONTACT_TYPES.get(item.contact_type, '联系方式') }}</p>
+            <p class="contact-value">{{ item.contact }}</p>
+            <p class="side-tip">联系时请说明物品特征。让对方先描述细节，再确认是否为自己的物品。</p>
+        </div>
+        {% else %}
+        <div class="action-card action-card-done">
+            <p class="eyebrow">ALL SET</p>
+            <h2>这件物品{{ meta.done_label }}。</h2>
+            <p>感谢每一位帮忙留意的同学。请通过下方的登记信息尽快完成线下交接。</p>
+            <span class="action-stamp"><span aria-hidden="true">✓</span> {{ meta.done_label }}</span>
+        </div>
+
+        <div class="side-card handover-card">
+            <p class="card-kicker">{{ '认领人' if item.type == 'found' else '归还人' }}信息</p>
+            <h2>{{ item.claimed_by_name }}</h2>
+            <p class="contact-method">{{ CONTACT_TYPES.get(item.claimed_contact_type, '联系方式') }}</p>
+            <p class="contact-value">{{ item.claimed_contact }}</p>
+            <p class="claimed-time">登记时间：{{ item.claimed_at }}</p>
+            <div class="side-divider" aria-hidden="true"></div>
+            <p class="card-kicker">发布者</p>
+            <p class="side-owner">{{ item.publisher_name }} · {{ CONTACT_TYPES.get(item.contact_type, '联系方式') }}</p>
+            <p class="contact-value contact-value-small">{{ item.contact }}</p>
+        </div>
+        {% endif %}
+
+        <div class="side-card safety-card">
+            <div class="safety-heading">
+                <span class="safety-mark" aria-hidden="true">!</span>
+                <h2>线下交接提示</h2>
+            </div>
+            <ul>
+                <li>尽量约在校园内的公共区域交接，不要单独前往偏僻地点。</li>
+                <li>交还前请对方描述物品细节，确认归属后再完成交接。</li>
+                <li>不要向陌生人转账、支付“保证金”或透露验证码。</li>
+            </ul>
+        </div>
+    </aside>
+</div>
+{% endblock %}

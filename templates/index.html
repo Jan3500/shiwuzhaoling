@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}失物广场{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">CAMPUS LOST &amp; FOUND</p>
+        <h1>丢了别慌，<br><em>找到啦</em>帮你带它回家。</h1>
+        <p class="hero-lead">发布遗失或拾获信息，核对细节后完成线下交接。让每一次遗失，都多一点找回的可能。</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('publish') }}">发布一条信息 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-light btn-lg" href="{{ url_for('guide') }}">先看认领指南</a>
+        </div>
+        {% if stats.claimed %}
+        <p class="hero-proof"><span class="pulse-dot" aria-hidden="true"></span>已经有 {{ stats.claimed }} 件物品在这里被找回</p>
+        {% endif %}
+    </div>
+    <aside class="hero-panel" aria-label="失物广场数据概览">
+        <p class="hero-panel-label">此刻的失物广场</p>
+        <div class="stat-grid">
+            <div>
+                <strong>{{ stats.total }}</strong>
+                <span>条信息</span>
+            </div>
+            <div>
+                <strong>{{ stats.open }}</strong>
+                <span>件进行中</span>
+            </div>
+            <div>
+                <strong>{{ stats.claimed }}</strong>
+                <span>件已完成</span>
+            </div>
+        </div>
+        <p class="hero-note">每一条线索都会被认真对待。发布前请确认信息真实、描述清楚。</p>
+    </aside>
+</section>
+
+<section class="listing-section" aria-labelledby="listing-title">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow eyebrow-dark">LATEST CLUES</p>
+            <h2 id="listing-title">最新失物与拾物信息</h2>
+        </div>
+        <p class="section-note">共 {{ stats.total }} 条信息，按发布时间倒序排列</p>
+    </div>
+
+    <form class="filter-bar" method="get" action="{{ url_for('index') }}" role="search">
+        <div class="filter-field filter-field-search">
+            <label for="q">关键词</label>
+            <div class="input-shell">
+                <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-3.6-3.6"></path>
+                </svg>
+                <input class="input search-input" id="q" name="q" type="search"
+                       value="{{ filters.q }}" placeholder="物品名称、地点或描述" autocomplete="off">
+            </div>
+        </div>
+
+        <div class="filter-field">
+            <label for="type">信息类型</label>
+            <select class="input select-input" id="type" name="type">
+                <option value="">全部类型</option>
+                {% for key, meta in ITEM_TYPES.items() %}
+                <option value="{{ key }}"{% if filters.type == key %} selected{% endif %}>{{ meta.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="category">物品分类</label>
+            <select class="input select-input" id="category" name="category">
+                <option value="">全部分类</option>
+                {% for category in CATEGORIES %}
+                <option value="{{ category }}"{% if filters.category == category %} selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="status">当前状态</label>
+            <select class="input select-input" id="status" name="status">
+                <option value="">全部状态</option>
+                <option value="open"{% if filters.status == 'open' %} selected{% endif %}>进行中</option>
+                <option value="claimed"{% if filters.status == 'claimed' %} selected{% endif %}>已完成</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">筛选</button>
+            <a class="btn btn-ghost" href="{{ url_for('index') }}">重置</a>
+        </div>
+    </form>
+
+    <div class="result-line">
+        <p><strong>{{ items|length }}</strong> 条结果{% if has_filters %}<span class="result-hint"> · 已应用筛选条件</span>{% endif %}</p>
+        {% if has_filters %}
+        <a class="text-link" href="{{ url_for('index') }}">清除全部筛选</a>
+        {% endif %}
+    </div>
+
+    {% if items %}
+    <div class="item-grid">
+        {% for item in items %}
+        <article class="item-card">
+            <div class="item-card-top">
+                <span class="badge badge-{{ item.type }}">{{ ITEM_TYPES[item.type].label }}</span>
+                <span class="badge badge-status-{{ item.status }}">{{ status_label(item) }}</span>
+            </div>
+            <h3><a href="{{ url_for('detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+            <p class="item-desc">{{ item.description|truncate(74, True, '…') }}</p>
+            <dl class="item-meta">
+                <div>
+                    <dt>地点</dt>
+                    <dd>{{ item.location }}</dd>
+                </div>
+                <div>
+                    <dt>发生日期</dt>
+                    <dd>{{ item.event_date }}</dd>
+                </div>
+            </dl>
+            <div class="item-footer">
+                <span class="item-category">{{ item.category }}</span>
+                <a class="text-link" href="{{ url_for('detail', item_id=item.id) }}">查看详情 <span aria-hidden="true">→</span></a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round">
+                <circle cx="27" cy="27" r="16"></circle>
+                <path d="m50 50-9.5-9.5"></path>
+                <path d="M21 27h12"></path>
+            </svg>
+        </div>
+        {% if has_filters %}
+        <h3>没有找到符合条件的线索</h3>
+        <p>试试更短的关键词，或放宽类型、分类与状态条件。</p>
+        <div class="empty-actions">
+            <a class="btn btn-primary" href="{{ url_for('index') }}">清除筛选</a>
+            <a class="btn btn-outline" href="{{ url_for('publish') }}">发布一条信息</a>
+        </div>
+        {% else %}
+        <h3>失物广场还没有信息</h3>
+        <p>成为第一个发布线索的人，也许正好能帮到一位着急的同学。</p>
+        <div class="empty-actions">
+            <a class="btn btn-primary" href="{{ url_for('publish') }}">发布第一条信息</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

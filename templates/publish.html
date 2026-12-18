@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}发布信息{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <p class="eyebrow eyebrow-dark">SHARE A CLUE</p>
+    <h1>发布一条失物 / 拾物信息</h1>
+    <p>说清楚“是什么、在哪里、什么时候”，能大大提高找回的概率。提交后由服务端统一校验。</p>
+</div>
+
+<form class="publish-layout" method="post" action="{{ url_for('publish') }}" novalidate>
+    <div class="form-card">
+        {% if errors %}
+        <div class="form-alert" role="alert">
+            <strong>还有 {{ errors|length }} 项需要修改</strong>
+            <span>请查看下方标红的提示，修改后重新提交。</span>
+        </div>
+        {% endif %}
+
+        <div class="form-block">
+            <div class="form-block-head">
+                <span class="step-number">01</span>
+                <div>
+                    <h2>先选择信息类型</h2>
+                    <p>拾到东西选“拾物招领”，丢了东西选“寻物启事”。</p>
+                </div>
+            </div>
+            <div class="type-options" role="radiogroup" aria-label="信息类型">
+                <label class="type-option{% if form.type == 'found' %} is-selected{% endif %}">
+                    <input class="type-radio" type="radio" name="type" value="found"{% if form.type == 'found' %} checked{% endif %}>
+                    <span class="type-icon type-icon-found" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 8.5 12 4l8 4.5v7.8L12 21l-8-4.7Z"></path>
+                            <path d="M4 8.5 12 13l8-4.5M12 13v8"></path>
+                        </svg>
+                    </span>
+                    <span class="type-copy">
+                        <strong>我捡到了东西</strong>
+                        <small>发布拾物招领，等待失主认领</small>
+                    </span>
+                    <span class="type-check" aria-hidden="true"></span>
+                </label>
+                <label class="type-option{% if form.type == 'lost' %} is-selected{% endif %}">
+                    <input class="type-radio" type="radio" name="type" value="lost"{% if form.type == 'lost' %} checked{% endif %}>
+                    <span class="type-icon type-icon-lost" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="m20 20-4.6-4.6M8 10.5h5M10.5 8v5"></path>
+                        </svg>
+                    </span>
+                    <span class="type-copy">
+                        <strong>我丢了东西</strong>
+                        <small>发布寻物启事，请捡到的同学联系你</small>
+                    </span>
+                    <span class="type-check" aria-hidden="true"></span>
+                </label>
+            </div>
+            {% if errors.type %}<p class="field-error">{{ errors.type }}</p>{% endif %}
+        </div>
+
+        <div class="form-block">
+            <div class="form-block-head">
+                <span class="step-number">02</span>
+                <div>
+                    <h2>描述这件物品</h2>
+                    <p>越具体的细节，越能帮助真正的主人认出它。</p>
+                </div>
+            </div>
+
+            <div class="field{% if errors.title %} has-error{% endif %}">
+                <div class="label-row">
+                    <label for="title">物品名称 <span class="req">*</span></label>
+                    <span class="char-count" data-count-for="title" data-max="50">{{ form.title|length }} / 50</span>
+                </div>
+                <input class="input" id="title" name="title" type="text" value="{{ form.title }}"
+                       placeholder="例如：图书馆三楼拾到一副白色蓝牙耳机"
+                       minlength="2" maxlength="50" autocomplete="off" required
+                       {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %}>
+                <p class="field-hint">用一句话说清楚是什么，2–50 个字符。</p>
+                {% if errors.title %}<p class="field-error" id="title-error">{{ errors.title }}</p>{% endif %}
+            </div>
+
+            <div class="field-row">
+                <div class="field{% if errors.category %} has-error{% endif %}">
+                    <label for="category">物品分类 <span class="req">*</span></label>
+                    <select class="input select-input" id="category" name="category" required
+                            {% if errors.category %}aria-invalid="true" aria-describedby="category-error"{% endif %}>
+                        <option value="">请选择分类</option>
+                        {% for category in CATEGORIES %}
+                        <option value="{{ category }}"{% if form.category == category %} selected{% endif %}>{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.category %}<p class="field-error" id="category-error">{{ errors.category }}</p>{% endif %}
+                </div>
+                <div class="field{% if errors.location %} has-error{% endif %}">
+                    <label for="location">拾到 / 丢失地点 <span class="req">*</span></label>
+                    <input class="input" id="location" name="location" type="text" value="{{ form.location }}"
+                           placeholder="例如：图书馆三楼自习区 12 号桌"
+                           minlength="2" maxlength="60" autocomplete="off" required
+                           {% if errors.location %}aria-invalid="true" aria-describedby="location-error"{% endif %}>
+                    {% if errors.location %}<p class="field-error" id="location-error">{{ errors.location }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field{% if errors.event_date %} has-error{% endif %}">
+                    <label for="event_date">拾到 / 丢失日期 <span class="req">*</span></label>
+                    <input class="input" id="event_date" name="event_date" type="date"
+                           value="{{ form.event_date }}" max="{{ today }}" required
+                           {% if errors.event_date %}aria-invalid="true" aria-describedby="date-error"{% endif %}>
+                    <p class="field-hint">日期不能晚于今天。</p>
+                    {% if errors.event_date %}<p class="field-error" id="date-error">{{ errors.event_date }}</p>{% endif %}
+                </div>
+                <div class="field{% if errors.publisher_name %} has-error{% endif %}">
+                    <label for="publisher_name">发布者称呼 <span class="req">*</span></label>
+                    <input class="input" id="publisher_name" name="publisher_name" type="text" value="{{ form.publisher_name }}"
+                           placeholder="例如：李同学" minlength="2" maxlength="20" autocomplete="name" required
+                           {% if errors.publisher_name %}aria-invalid="true" aria-describedby="publisher-error"{% endif %}>
+                    {% if errors.publisher_name %}<p class="field-error" id="publisher-error">{{ errors.publisher_name }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="field{% if errors.description %} has-error{% endif %}">
+                <div class="label-row">
+                    <label for="description">物品描述 <span class="req">*</span></label>
+                    <span class="char-count" data-count-for="description" data-max="500">{{ form.description|length }} / 500</span>
+                </div>
+                <textarea class="input" id="description" name="description" rows="6"
+                          placeholder="描述颜色、品牌、外观特征，以及物品现在在哪里、如何认领……"
+                          minlength="10" maxlength="500" required
+                          {% if errors.description %}aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ form.description }}</textarea>
+                <p class="field-hint">至少 10 个字符。请保留能证明归属的关键细节，不要全部公开。</p>
+                {% if errors.description %}<p class="field-error" id="description-error">{{ errors.description }}</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="form-block form-block-last">
+            <div class="form-block-head">
+                <span class="step-number">03</span>
+                <div>
+                    <h2>留下联系方式</h2>
+                    <p>联系方式会展示在详情页，用于线下认领交接，请确保真实、可联系。</p>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field{% if errors.contact_type %} has-error{% endif %}">
+                    <label for="contact_type">联系方式类型 <span class="req">*</span></label>
+                    <select class="input select-input" id="contact_type" name="contact_type"
+                            data-contact-type required
+                            {% if errors.contact_type %}aria-invalid="true" aria-describedby="contact-type-error"{% endif %}>
+                        {% for key, label in CONTACT_TYPES.items() %}
+                        <option value="{{ key }}"{% if form.contact_type == key %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.contact_type %}<p class="field-error" id="contact-type-error">{{ errors.contact_type }}</p>{% endif %}
+                </div>
+                <div class="field{% if errors.contact %} has-error{% endif %}">
+                    <label for="contact">联系方式 <span class="req">*</span></label>
+                    <input class="input" id="contact" name="contact" type="text" value="{{ form.contact }}"
+                           maxlength="80" autocomplete="off" required data-contact-input
+                           {% if errors.contact %}aria-invalid="true" aria-describedby="contact-error"{% endif %}>
+                    <p class="field-hint" data-contact-hint>手机号需为 11 位数字；微信号需以字母开头。</p>
+                    {% if errors.contact %}<p class="field-error" id="contact-error">{{ errors.contact }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit">发布到失物广场 <span aria-hidden="true">→</span></button>
+            <a class="btn btn-ghost" href="{{ url_for('index') }}">先不发布</a>
+        </div>
+        <p class="form-privacy">发布即表示你愿意公开上述称呼与联系方式，仅用于本次失物招领的线下交接。</p>
+    </div>
+
+    <aside class="tip-stack" aria-label="发布提示">
+        <div class="tip-card">
+            <p class="card-kicker">发布小技巧</p>
+            <h2>写清楚，才更容易找回</h2>
+            <ol class="tip-list">
+                <li><strong>是什么样</strong><span>颜色、品牌、尺寸，以及划痕、挂件等独特细节。</span></li>
+                <li><strong>在哪里、什么时候</strong><span>写清楼栋、楼层和具体位置，日期不要晚于今天。</span></li>
+                <li><strong>留下关键暗号</strong><span>描述里保留一两个只有主人知道的特征，方便核对。</span></li>
+                <li><strong>保持联系畅通</strong><span>认领人会通过你留下的手机号、微信号或邮箱联系你。</span></li>
+            </ol>
+        </div>
+        <div class="tip-card tip-card-warm">
+            <p class="card-kicker">隐私与安全</p>
+            <h3>不要公开这些信息</h3>
+            <ul class="mini-list">
+                <li>身份证号、银行卡号、完整学号</li>
+                <li>短信验证码、账号密码</li>
+                <li>详细的宿舍门牌号</li>
+            </ul>
+            <a class="text-link" href="{{ url_for('guide') }}">查看完整认领指南 <span aria-hidden="true">→</span></a>
+        </div>
+    </aside>
+</form>
+{% endblock %}

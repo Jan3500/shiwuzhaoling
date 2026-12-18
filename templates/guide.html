@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}认领指南{% endblock %}
+{% block content %}
+<section class="guide-hero">
+    <div>
+        <p class="eyebrow">CAMPUS LOST &amp; FOUND GUIDE</p>
+        <h1>四步，让失物更快回家。</h1>
+        <p>从发布线索到线下交接，把每一步都做清楚：既保护自己，也尊重每一位愿意帮忙的同学。</p>
+    </div>
+    <div class="guide-hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('publish') }}">发布一条信息 <span aria-hidden="true">→</span></a>
+        <a class="btn btn-light btn-lg" href="{{ url_for('index') }}">逛逛失物广场</a>
+    </div>
+</section>
+
+<section class="guide-steps" aria-label="失物招领四个步骤">
+    <article class="guide-step">
+        <span class="guide-step-no">01</span>
+        <h2>发布线索</h2>
+        <p>拾到物品选“拾物招领”，丢了东西选“寻物启事”。写清物品特征、地点和日期，并留下可联系的方式。</p>
+    </article>
+    <article class="guide-step">
+        <span class="guide-step-no">02</span>
+        <h2>筛选查找</h2>
+        <p>在失物广场用关键词搜索，或按类型、分类、状态筛选。找到相似信息后，先进入详情页核对细节。</p>
+    </article>
+    <article class="guide-step">
+        <span class="guide-step-no">03</span>
+        <h2>提交登记</h2>
+        <p>确认是自己的物品后，提交认领登记；捡到别人丢失的物品，则提交归还登记。请描述只有当事人知道的细节。</p>
+    </article>
+    <article class="guide-step">
+        <span class="guide-step-no">04</span>
+        <h2>线下交接</h2>
+        <p>通过详情页里的联系方式约定时间地点，在校园公共区域当面核对并交还物品。完成后信息会显示为已完成。</p>
+    </article>
+</section>
+
+<div class="guide-grid">
+    <section class="guide-card">
+        <p class="eyebrow eyebrow-dark">IF YOU LOST IT</p>
+        <h2>如果你丢了东西</h2>
+        <ul class="mini-list mini-list-check">
+            <li>先回忆最后一次使用物品的地点和时间，尽量缩小范围。</li>
+            <li>发布寻物启事时，写清物品外观、独特标记和可能掉落的位置。</li>
+            <li>说明物品现在可能在哪里，例如“落在教室”“可能被交到值班室”。</li>
+            <li>联系方式保持畅通，收到线索后先核对细节，再约线下见面。</li>
+            <li>如果物品已经找回，请记得在详情页完成归还登记，让信息状态更新。</li>
+        </ul>
+    </section>
+
+    <section class="guide-card">
+        <p class="eyebrow eyebrow-dark">IF YOU FOUND IT</p>
+        <h2>如果你捡到东西</h2>
+        <ul class="mini-list mini-list-check">
+            <li>可以在原地稍等片刻，或交给附近的值班室、服务台、保安室。</li>
+            <li>发布拾物招领时，保留一两个只有失主才知道的细节，不要全部公开。</li>
+            <li>涉及证件、银行卡等物品，可提醒失主尽快挂失，避免信息被冒用。</li>
+            <li>不要向失主索要报酬，也不要接受任何形式的“保证金”。</li>
+            <li>交接时当面确认物品特征，贵重物品可以请同学或老师陪同。</li>
+        </ul>
+    </section>
+</div>
+
+<section class="safety-panel" aria-labelledby="safety-title">
+    <div class="safety-panel-heading">
+        <span class="safety-mark" aria-hidden="true">!</span>
+        <div>
+            <p class="eyebrow">STAY SAFE</p>
+            <h2 id="safety-title">线下交接的安全底线</h2>
+            <p>失物招领的终点是物归原主，而不是冒险。请记住下面三件事。</p>
+        </div>
+    </div>
+    <div class="safety-grid">
+        <div>
+            <strong>约在公共区域</strong>
+            <p>教学楼大厅、图书馆门口、食堂等有监控或人流的地方，白天见面更稳妥。</p>
+        </div>
+        <div>
+            <strong>先核对，再交还</strong>
+            <p>让对方主动描述物品特征，不要只凭“看起来像”就交还，避免误领。</p>
+        </div>
+        <div>
+            <strong>不转账，不泄密</strong>
+            <p>任何要求支付保证金、解冻费或提供验证码的行为都可能是诈骗，请立即停止联系。</p>
+        </div>
+    </div>
+</section>
+
+<section class="guide-cta">
+    <div>
+        <h2>现在，去发布一条线索吧。</h2>
+        <p>也许下一个被找回的，就是你正在惦记的那件东西。</p>
+    </div>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('publish') }}">发布信息 <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}
