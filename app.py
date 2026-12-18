@@ -168,6 +168,7 @@ def find_publisher_by_code(items, code):
     seen = set()
     for item in items:
         publisher_id = item.get("publisher_id")
+
         code_hash = item.get("manage_code_hash")
         if not publisher_id or not code_hash:
             continue
@@ -478,6 +479,7 @@ def inject_globals():
 @app.route("/")
 def index():
     all_items = load_json(ITEMS_FILE, [])
+
     filters = parse_filters(request.args)
     items = filter_items(all_items, filters)
     stats = {
