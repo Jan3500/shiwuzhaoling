@@ -223,6 +223,7 @@ def publish_form_from_item(item):
 
 
 def find_item(items, item_id):
+
     """按编号查找信息，找不到返回 None。"""
     return next((item for item in items if item.get("id") == item_id), None)
 
@@ -257,6 +258,7 @@ def item_type_meta(item):
 def status_label(item):
     """状态文字随信息类型变化：待认领 / 已认领、寻找中 / 已找回。"""
     meta = item_type_meta(item)
+
     return meta["done_label"] if item.get("status") == "claimed" else meta["wait_label"]
 
 
