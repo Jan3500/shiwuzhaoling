@@ -91,6 +91,7 @@ PUBLISHER_ID_KEY = "publisher_id"
 INTERNAL_ITEM_FIELDS = ("publisher_id", "manage_code_hash")
 
 PHONE_RE = re.compile(r"^1[3-9]\d{9}$")
+
 WECHAT_RE = re.compile(r"^[A-Za-z][-_A-Za-z0-9]{5,19}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 STUDENT_ID_RE = re.compile(r"^[A-Za-z0-9]{6,20}$")
